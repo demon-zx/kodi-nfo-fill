@@ -47,6 +47,14 @@ public abstract class AbstractCommand implements Callable<Integer> {
             Duration.ofSeconds(15)
     ));
 
+    @Override
+    public final Integer call() throws Exception {
+        root.validate();
+        return execute();
+    }
+
+    protected abstract Integer execute() throws Exception;
+
     protected Logger log() {
         return log.get();
     }

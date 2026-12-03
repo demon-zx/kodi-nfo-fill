@@ -45,7 +45,7 @@ public class FakeSerialCommand extends AbstractMediaCommand {
     }
 
     @Override
-    public Integer call() throws Exception {
+    protected Integer execute() throws Exception {
         NfoService service = new NfoService(log(), api());
         service.fakeSerial(getFile(), extensions, getName(), episodePrefixName);
         return 0;

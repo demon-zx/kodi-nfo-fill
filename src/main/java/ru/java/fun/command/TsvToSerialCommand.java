@@ -46,7 +46,7 @@ public class TsvToSerialCommand extends AbstractMediaCommand {
     )
     private Path file;
     @Override
-    public Integer call() throws Exception {
+    protected Integer execute() throws Exception {
         NfoService service = new NfoService(log(), api());
         var seasons = TSVLoader.load(Files.newBufferedReader(episodesInfoFile, StandardCharsets.UTF_8));
         Movie serial = service.findSerial(file, name);

@@ -78,9 +78,10 @@ public final class NfoMapper {
         nfo.setTitle(movie.getName());
         nfo.setOriginalTitle(Objects.requireNonNullElse(movie.getOriginalName(), movie.getName()));
         UniqueIdNfo uniqueId = new UniqueIdNfo();
-        uniqueId.setType("kp");
+        String id = String.valueOf(movie.getId());
+        uniqueId.setType(id.matches("^\\d+$") ? "kp" : "wiki");
         uniqueId.setDefaultValue(true);
-        uniqueId.setValue(String.valueOf(movie.getId()));
+        uniqueId.setValue(id);
         nfo.setUniqueId(uniqueId);
         nfo.setOutline(movie.getOutline());
         nfo.setPlot(movie.getPlot());

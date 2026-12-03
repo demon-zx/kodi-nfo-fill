@@ -27,3 +27,10 @@ mvn clean package
 ```
 java -jar kodi-nfo-fill-1.0-SNAPSHOT-jar-with-dependencies.jar -t токен <command>
 ```
+
+Общие опции (до подкоманды):
+
+- `-t/--token` — токен api.kinopoisk.dev (обязателен, если `--source kp`);
+- `--source kp|wiki` — источник данных, по умолчанию `kp`;
+- `--wiki-uri` — адрес MediaWiki Action API (по умолчанию `https://ru.wikipedia.org/w/api.php`);
+- `--wiki-user-agent` — User-Agent для Wikipedia (Wikimedia требует контакт в заголовке).
