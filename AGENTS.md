@@ -17,7 +17,8 @@ Kodi. Дополнительно умеет работать с промежут
 - Java 11 (source/target в `pom.xml`); на машине может быть установлен JDK 21 — сборка проходит.
 - Maven 3.8+ (`mvn`).
 - Зависимости: picocli (CLI), Jackson (JSON), JAXB (XML/NFO), MapStruct (маппинг),
-  commons-io / commons-lang3 / commons-text / commons-csv, JUnit 5 (тесты).
+  commons-io / commons-lang3 / commons-text / commons-csv, Apache HttpClient 4.5
+  (HTTP для wiki-источника, прозрачная gzip-декомпрессия), JUnit 5 (тесты).
 - Maven настроен на корпоративный Nexus (`nexus.ticketland.ru`) через пользовательский
   `settings.xml`; при первом запуске offline-сборка может падать — нужен доступ к сети.
 

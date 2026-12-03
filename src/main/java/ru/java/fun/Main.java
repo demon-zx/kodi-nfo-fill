@@ -7,7 +7,9 @@ public class Main {
 
 
     public static void main(String[] args) {
-        new CommandLine(new Root()).execute(args);
+        CommandLine commandLine = new CommandLine(new Root());
+        commandLine.setCaseInsensitiveEnumValuesAllowed(true);
+        commandLine.execute(args);
     }
 
 

@@ -20,6 +20,7 @@
         <jackson.version>2.13.4</jackson.version>
         <jupiter.version>5.8.2</jupiter.version>
 
+        <httpclient.version>4.5.14</httpclient.version>
         <picocli.version>4.7.5</picocli.version>
     </properties>
 
@@ -92,6 +93,13 @@
             <groupId>org.mapstruct</groupId>
             <artifactId>mapstruct</artifactId>
             <version>${mapstruct.version}</version>
+        </dependency>
+
+        <!-- apache http client: transparent gzip decompression for the wiki source -->
+        <dependency>
+            <groupId>org.apache.httpcomponents</groupId>
+            <artifactId>httpclient</artifactId>
+            <version>${httpclient.version}</version>
         </dependency>
 
 

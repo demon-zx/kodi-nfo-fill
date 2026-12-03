@@ -57,10 +57,10 @@ public class SerialToTsvCommand extends AbstractMediaCommand {
     }
 
     @Override
-    public Integer call() throws Exception {
-        NfoService service = new NfoService(log(), api());
-        var serial = service.findSerial(getFile(), getName());
-        var seasons = api().findSeasonsById(serial.getId());
+    protected Integer execute() throws Exception {
+        NfoService service = new NfoService(log(), data());
+        var serial = service.findSerial(getFile(), getName(), null);
+        var seasons = data().findSeasonsById(serial.getId());
         try(PrintWriter writer = new PrintWriter(Files.newBufferedWriter(episodesInfoFile, StandardCharsets.UTF_8))) {
             TSVSaver.save(writer, seasons);
         }

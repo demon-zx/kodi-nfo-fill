@@ -6,7 +6,9 @@ import ru.java.fun.service.DataService;
 import ru.java.fun.service.KPDDataService;
 import ru.java.fun.service.Logger;
 import ru.java.fun.service.PrintStreamLogger;
+import ru.java.fun.service.WikiDataService;
 import ru.java.fun.util.Lazy;
+import ru.java.fun.wiki.dev.WikiClient;
 
 import java.time.Duration;
 import java.util.concurrent.Callable;
@@ -47,11 +49,39 @@ public abstract class AbstractCommand implements Callable<Integer> {
             Duration.ofSeconds(15)
     ));
 
+    private final Lazy<WikiClient> wiki = new Lazy<>(() -> new WikiClient(
+            root.getWikiUri(),
+            root.getWikiUserAgent(),
+            log.get(),
+            Duration.ofSeconds(15),
+            Duration.ofSeconds(15)
+    ));
+
+    private final Lazy<DataService> dataService = new Lazy<>(() -> {
+        if (root.getSource() == Source.WIKI) {
+            return new WikiDataService(log(), wiki.get());
+        }
+        return new KPDDataService(log(), api.get());
+    });
+
+    @Override
+    public final Integer call() throws Exception {
+        root.validate();
+        return execute();
+    }
+
+    protected abstract Integer execute() throws Exception;
+
     protected Logger log() {
         return log.get();
     }
 
-    protected DataService api() {
-        return new KPDDataService(log(), api.get());
+    /**
+     * Data source service picked by {@code --source}: {@code wiki} for ru.wikipedia.org,
+     * otherwise {@code kp} (api.kinopoisk.dev). Created lazily and cached per command, so
+     * repeated {@code data()} calls share one service (and its caches).
+     */
+    protected DataService data() {
+        return dataService.get();
     }
 }

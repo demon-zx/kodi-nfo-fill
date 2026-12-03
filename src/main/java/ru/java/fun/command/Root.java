@@ -1,5 +1,6 @@
 package ru.java.fun.command;
 
+import org.apache.commons.lang3.StringUtils;
 import picocli.CommandLine;
 
 @CommandLine.Command(
@@ -17,6 +18,9 @@ import picocli.CommandLine;
 )
 public class Root {
 
+    @CommandLine.Spec
+    CommandLine.Model.CommandSpec spec;
+
     @CommandLine.Option(
             names = {"-u", "--uri"},
             description = "Url for api.kinopoisk.dev"
@@ -25,10 +29,29 @@ public class Root {
 
     @CommandLine.Option(
             names = {"-t", "--token"},
-            description = "Token for api.kinopoisk.dev",
-            required = true
+            description = "Token for api.kinopoisk.dev"
     )
     protected String token;
+
+    @CommandLine.Option(
+            names = {"--source"},
+            description = "Data source: kp (api.kinopoisk.dev) or wiki (ru.wikipedia.org)",
+            defaultValue = "kp",
+            paramLabel = "kp|wiki"
+    )
+    protected Source source = Source.KP;
+
+    @CommandLine.Option(
+            names = {"--wiki-uri"},
+            description = "Url for MediaWiki Action API"
+    )
+    protected String wikiUri = "https://ru.wikipedia.org/w/api.php";
+
+    @CommandLine.Option(
+            names = {"--wiki-user-agent"},
+            description = "User-Agent for ru.wikipedia.org (contact info is required by Wikimedia)"
+    )
+    protected String wikiUserAgent = "kodi-nfo-fill/1.0 (Java HttpClient)";
 
     public String getUri() {
         return uri;
@@ -36,5 +59,30 @@ public class Root {
 
     public String getToken() {
         return token;
+    }
+
+    public Source getSource() {
+        return source;
+    }
+
+    public String getWikiUri() {
+        return wikiUri;
+    }
+
+    public String getWikiUserAgent() {
+        return wikiUserAgent;
+    }
+
+    /**
+     * Validates options that depend on each other (picocli can't express this declaratively):
+     * the kinopoisk source requires a token.
+     */
+    void validate() {
+        if (source == Source.KP && StringUtils.isBlank(token)) {
+            throw new CommandLine.ParameterException(
+                    spec.commandLine(),
+                    "Token for api.kinopoisk.dev is required for source 'kp', use -t/--token"
+            );
+        }
     }
 }

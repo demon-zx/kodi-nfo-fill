@@ -58,19 +58,25 @@ public class NfoService {
         return file.getName(file.getNameCount() - 1);
     }
 
-    public void fillMovie(Path file, String name) throws IOException {
+    public void fillMovie(Path file, String name, String id) throws IOException {
         Path fileName = getFileName(file);
-        String query = Objects.requireNonNullElseGet(
-                name,
-                fileName::toString
-        );
-        var search = dataService.findByQuery(query, 1, 1);
-        var first = search.getData()
-                .stream()
-                .findFirst()
-                .orElseThrow(() -> new ExecutionException("Not found."));
-        log.printf(Logger.Level.INFO, "For %s found: %s, %s.%n", fileName, first.getName(), first.getYear());
-        var movie = dataService.findMovieById(first.getId());
+        Movie movie;
+        if (id != null && !id.isBlank()) {
+            log.printf(Logger.Level.INFO, "For %s use id: %s.%n", fileName, id);
+            movie = dataService.findMovieById(id);
+        } else {
+            String query = Objects.requireNonNullElseGet(
+                    name,
+                    fileName::toString
+            );
+            var search = dataService.findByQuery(query, 1, 1);
+            var first = search.getData()
+                    .stream()
+                    .findFirst()
+                    .orElseThrow(() -> new ExecutionException("Not found."));
+            log.printf(Logger.Level.INFO, "For %s found: %s, %s.%n", fileName, first.getName(), first.getYear());
+            movie = dataService.findMovieById(first.getId());
+        }
         MovieNfo nfo = NfoMapper.movie(movie);
         NfoFiles.save(file, nfo);
         saveThumbs(
@@ -81,9 +87,14 @@ public class NfoService {
 
     public Movie findSerial(
             Path directory,
-            String name
+            String name,
+            String id
     ) throws IOException {
         Path fileName = getFileName(directory);
+        if (id != null && !id.isBlank()) {
+            log.printf(Logger.Level.INFO, "For %s use id: %s.%n", fileName, id);
+            return dataService.findMovieById(id);
+        }
         String query = Objects.requireNonNullElseGet(
                 name,
                 fileName::toString

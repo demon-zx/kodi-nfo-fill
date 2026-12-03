@@ -10,8 +10,15 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.util.List;
 
+/**
+ * Source of media information.
+ *
+ * <p>The {@code id} passed to the methods is an identifier in the terms of the source:
+ * a numeric id for {@code KPDDataService}, a canonical page title for wiki sources.
+ * An id returned by {@link #findByQuery} is guaranteed to be accepted by
+ * {@link #findMovieById} and {@link #findSeasonsById} of the same service.
+ */
 public interface DataService {
-
 
     List<Season> findSeasonsById(String id) throws IOException;
 

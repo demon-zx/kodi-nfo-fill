@@ -53,8 +53,19 @@ public class MovieCommand extends AbstractMediaCommand {
     )
     private boolean force;
 
+    @SuppressWarnings("unused")
+    @Option(
+            names = {"-i", "--id"},
+            description = "Source id: kinopoisk id for source 'kp', wiki page title for source 'wiki' (bypasses search)"
+    )
+    private String id;
+
     public String getName() {
         return name;
+    }
+
+    public String getId() {
+        return id;
     }
 
     public Path getFile() {
@@ -62,12 +73,12 @@ public class MovieCommand extends AbstractMediaCommand {
     }
 
     @Override
-    public Integer call() throws Exception {
-        NfoService service = new NfoService(log(), api());
+    protected Integer execute() throws Exception {
+        NfoService service = new NfoService(log(), data());
         if (Files.isDirectory(file)) {
             movies(service, log(), file, update, force);
         } else {
-            movie(service, log(), name, file, update, force);
+            movie(service, log(), name, id, file, update, force);
         }
         return 0;
     }
@@ -81,11 +92,11 @@ public class MovieCommand extends AbstractMediaCommand {
                     .collect(Collectors.toList());
         }
         for (Path file : files) {
-            movie(service, log, null, file, update, force);
+            movie(service, log, null, null, file, update, force);
         }
     }
 
-    public void movie(NfoService service, Logger log, String name, Path file, boolean update, boolean force) throws IOException {
+    public void movie(NfoService service, Logger log, String name, String id, Path file, boolean update, boolean force) throws IOException {
         Path nfoFile = FileUtil.replaceExtension(file, ".nfo");
         boolean exists = Files.exists(nfoFile);
         if (exists) {
@@ -103,7 +114,7 @@ public class MovieCommand extends AbstractMediaCommand {
             }
         }
         if (!exists || update) {
-            service.fillMovie(file, name);
+            service.fillMovie(file, name, id);
         }
     }
 

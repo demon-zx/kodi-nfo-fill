@@ -11,6 +11,7 @@ import com.fasterxml.jackson.module.paramnames.ParameterNamesModule;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.function.FailableFunction;
 import ru.java.fun.service.Logger;
+import ru.java.fun.util.HttpFiles;
 
 import java.io.*;
 import java.lang.reflect.Type;
@@ -20,7 +21,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -28,9 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
-
-import static java.nio.file.StandardOpenOption.CREATE_NEW;
-import static java.nio.file.StandardOpenOption.WRITE;
 
 public class ApiClient {
     private static final String CONTENT_TYPE = "application/json";
@@ -193,30 +190,6 @@ public class ApiClient {
     }
 
     public void saveImage(Path target, URI source) throws IOException {
-        Files.deleteIfExists(target);
-        try (OutputStream os = Files.newOutputStream(target, WRITE, CREATE_NEW)) {
-            var request = HttpRequest.newBuilder()
-                    .uri(source)
-                    .GET()
-                    .timeout(readTimeout)
-                    .build();
-            HttpResponse<InputStream> response;
-            try {
-                response = httpClient.send(request, HttpResponse.BodyHandlers.ofInputStream());
-            } catch (InterruptedException e) {
-                throw new IOException(e);
-            }
-            if (response.statusCode() == 200) {
-                IOUtils.copy(response.body(), os);
-                os.flush();
-                return;
-            }
-            throw new IOException(String.format(
-                    "%s: %s %s",
-                    response.statusCode(),
-                    request.method(),
-                    request.uri()
-            ));
-        }
+        HttpFiles.saveImage(httpClient, target, source, readTimeout, null);
     }
 }

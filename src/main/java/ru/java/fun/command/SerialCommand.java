@@ -42,8 +42,19 @@ public class SerialCommand extends AbstractMediaCommand {
     )
     private boolean withSpecial;
 
+    @SuppressWarnings("unused")
+    @Option(
+            names = {"-i", "--id"},
+            description = "Source id: kinopoisk id for source 'kp', wiki page title for source 'wiki' (bypasses search)"
+    )
+    private String id;
+
     public String getName() {
         return name;
+    }
+
+    public String getId() {
+        return id;
     }
 
     public Path getFile() {
@@ -55,10 +66,10 @@ public class SerialCommand extends AbstractMediaCommand {
     }
 
     @Override
-    public Integer call() throws Exception {
-        NfoService service = new NfoService(log(), api());
-        var serial = service.findSerial(getFile(), getName());
-        var seasons = api().findSeasonsById(serial.getId())
+    protected Integer execute() throws Exception {
+        NfoService service = new NfoService(log(), data());
+        var serial = service.findSerial(getFile(), getName(), id);
+        var seasons = data().findSeasonsById(serial.getId())
                 .stream()
                 .filter(s -> withSpecial || s.getNumber() > 0)
                 .collect(Collectors.toList());

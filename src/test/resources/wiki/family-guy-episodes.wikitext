@@ -1,0 +1,60 @@
+== Эпизоды ==
+
+=== Пилот (1998) ===
+{{Таблица эпизодов/шапка |background=#5499FF |title= |airdate= |airdateT= Дата производства |episodes=}}
+{{Episode list
+|Title           = Пилот
+|AltTitle        = [[Death Has a Shadow|Pilot]]
+|OriginalAirDate = 1998
+|ShortSummary    = Черновая версия эпизода, который со временем стал первой серией сериала под названием «Смерть имеет тень» (Death Has a Shadow). Первые 7 минут этой версии были доступны на DVD-издании (Volume 2) в 2003 году. Полный эпизод был слит в сеть и загружен на YouTube 20 марта 2025 года после того, как в течение 27 лет он считался утерянным.<ref>{{cite web|url=https://comicbook.com/anime/news/family-guy-long-lost-pilot-watch/|title=Family Guy's Long Lost Pilot Episode Finds Its Way Online|date=2025-03-21|access-date=2025-03-21|first=Evan|last=Valentine|work=[[ComicBook.com]]|archive-date=2025-03-21|archive-url=https://web.archive.org/web/20250321180239/https://comicbook.com/anime/news/family-guy-long-lost-pilot-watch/|url-status=live}}</ref>.
+|LineColor       = #5499FF
+}}
+{{Таблица эпизодов/конец}}
+
+=== Сезон 1 (1999) ===
+{{Таблица эпизодов/шапка |background=#FBEC5C|overall= |season= |title= |airdate= |prodcode= |episodes=}}
+{{Список серий/sublist|Список эпизодов мультсериала «Гриффины»
+| AltTitle = [[Death Has a Shadow]]
+| Title  = Смерть имеет тень
+| OriginalAirDate = 31 января 1999
+| ProdCode = 1ACX01
+| EpisodeNumber2 = 1
+| EpisodeNumber = 1
+| ShortSummary = На холостяцкой вечеринке [[Питер Гриффин|Питер]] напивается и на следующий день засыпает на работе, из-за чего его увольняют. Будучи [[безработица|безработным]], он обращается за пособием и по ошибке получает чек на 150 тысяч [[доллар США|долларов]].
+| LineColor = FBEC5C
+}}
+{{Список серий/sublist|Список эпизодов мультсериала «Гриффины»
+| AltTitle = [[I Never Met the Dead Man]]
+| Title  = Я никогда не встречал этого мертвеца
+| OriginalAirDate = 11 апреля 1999
+| ProdCode = 1ACX02
+| EpisodeNumber2 = 2
+| EpisodeNumber = 2
+| ShortSummary = Питер учит [[Мэг Гриффин|Мэг]] водить машину и врезается в городской телетранслятор. Без телевидения он сходит с ума, но вскоре решает проводить большее время на улице, что не совсем нравится другим членам семьи. В это время [[Стьюи Гриффин|Стьюи]] пытается уничтожить все [[брокколи]] в мире.
+| LineColor = FBEC5C
+}}
+{{Список серий/sublist|Список эпизодов мультсериала «Гриффины»
+| AltTitle = [[Chitty Chitty Death Bang]]
+| Title  = Пиф-Паф, смертельный бух
+| OriginalAirDate = 18 апреля 1999
+| ProdCode = 1ACX04
+| EpisodeNumber2 = 3
+| EpisodeNumber = 3
+| ShortSummary = Питер разрешает Мэг пойти на вечеринку к друзьям в день рождения Стьюи, из-за чего [[Лоис Гриффин|Лоис]] на него злится. Вскоре выясняется, что Мэг находится на собрании религиозной секты. Питер забирает Мэг домой, но лидер культа преследует его. Стьюи думает, что лидер культа — доктор, который хочет его «родить обратно».
+| LineColor = FBEC5C
+}}
+{{Таблица эпизодов/конец}}
+
+=== Сезон 2 (1999—2000) ===
+{{Таблица эпизодов/шапка |background=#6699CC|overall= |season= |title= |airdate= |prodcode= |episodes=}}
+{{Список серий/sublist|Список эпизодов мультсериала «Гриффины»
+| AltTitle = [[Peter, Peter, Caviar Eater]]
+| Title  = Питер, Питер — икры любитель
+| OriginalAirDate = 23 сентября 1999
+| ProdCode = 1ACX08
+| EpisodeNumber2 = 1
+| EpisodeNumber = 8
+| ShortSummary = Тётя [[Лоис Гриффин|Лоис]] умирает и оставляет ей [[Наследование (право)|в наследство]] [[особняк]]. [[Питер Гриффин|Питер]] чувствует себя богатым и на [[аукцион]]е предлагает за [[ваза|вазу]] 100 миллионов долларов. Однако, у него нет таких денег, и поэтому он решает продать особняк. Но сначала ему нужно доказать, что особняк и правда стоит таких больших денег.
+| LineColor = 6699CC
+}}
+{{Таблица эпизодов/конец}}
