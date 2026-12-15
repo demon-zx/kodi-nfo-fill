@@ -67,7 +67,7 @@ public class SerialCommand extends AbstractMediaCommand {
 
     @Override
     protected Integer execute() throws Exception {
-        NfoService service = new NfoService(log(), data(), images());
+        NfoService service = new NfoService(log(), data(), images(), root.isDryRun());
         var serial = service.findSerial(getFile(), getName(), id);
         var seasons = data().findSeasonsById(serial.getId())
                 .stream()

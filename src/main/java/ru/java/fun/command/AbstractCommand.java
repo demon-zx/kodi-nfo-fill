@@ -82,6 +82,9 @@ public abstract class AbstractCommand implements Callable<Integer> {
     @Override
     public final Integer call() throws Exception {
         root.validate();
+        if (root.isDryRun()) {
+            log().println(Logger.Level.INFO, "Dry run: files will not be written");
+        }
         return execute();
     }
 

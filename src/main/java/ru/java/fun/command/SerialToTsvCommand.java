@@ -3,6 +3,7 @@ package ru.java.fun.command;
 import org.apache.commons.text.StringEscapeUtils;
 import picocli.CommandLine;
 import picocli.CommandLine.Option;
+import ru.java.fun.service.Logger;
 import ru.java.fun.service.NfoService;
 import ru.java.fun.service.TSVSaver;
 import ru.java.fun.service.model.Episode;
@@ -58,11 +59,15 @@ public class SerialToTsvCommand extends AbstractMediaCommand {
 
     @Override
     protected Integer execute() throws Exception {
-        NfoService service = new NfoService(log(), data(), images());
+        NfoService service = new NfoService(log(), data(), images(), root.isDryRun());
         var serial = service.findSerial(getFile(), getName(), null);
         var seasons = data().findSeasonsById(serial.getId());
-        try(PrintWriter writer = new PrintWriter(Files.newBufferedWriter(episodesInfoFile, StandardCharsets.UTF_8))) {
-            TSVSaver.save(writer, seasons);
+        if (root.isDryRun()) {
+            log().printf(Logger.Level.INFO, "Dry run: %s would be written%n", episodesInfoFile);
+        } else {
+            try(PrintWriter writer = new PrintWriter(Files.newBufferedWriter(episodesInfoFile, StandardCharsets.UTF_8))) {
+                TSVSaver.save(writer, seasons);
+            }
         }
         return 0;
     }

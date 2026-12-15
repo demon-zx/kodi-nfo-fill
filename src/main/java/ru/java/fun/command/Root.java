@@ -53,6 +53,12 @@ public class Root {
     )
     protected String wikiUserAgent = "kodi-nfo-fill/1.0 (Java HttpClient)";
 
+    @CommandLine.Option(
+            names = {"--dry-run"},
+            description = "Test run: fetch data from the source but do not write any files (nfo, images, tsv)"
+    )
+    protected boolean dryRun;
+
     public String getUri() {
         return uri;
     }
@@ -71,6 +77,10 @@ public class Root {
 
     public String getWikiUserAgent() {
         return wikiUserAgent;
+    }
+
+    public boolean isDryRun() {
+        return dryRun;
     }
 
     /**

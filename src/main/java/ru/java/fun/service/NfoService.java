@@ -27,11 +27,13 @@ public class NfoService {
     private final Logger log;
     private final DataService dataService;
     private final ImageService imageService;
+    private final boolean dryRun;
 
-    public NfoService(Logger log, DataService dataService, ImageService imageService) {
+    public NfoService(Logger log, DataService dataService, ImageService imageService, boolean dryRun) {
         this.log = log;
         this.dataService = dataService;
         this.imageService = imageService;
+        this.dryRun = dryRun;
     }
 
     public Movie fakeSerial(String name) {
@@ -80,11 +82,13 @@ public class NfoService {
             movie = dataService.findMovieById(first.getId());
         }
         MovieNfo nfo = NfoMapper.movie(movie);
-        NfoFiles.save(file, nfo);
-        saveThumbs(
-                nfo.getThumbs(),
-                (aspect, number) -> FileUtil.replaceExtension(file, "-" + aspect.name() + number + ".jpg")
-        );
+        if (!dryRun) {
+            NfoFiles.save(file, nfo);
+            saveThumbs(
+                    nfo.getThumbs(),
+                    (aspect, number) -> FileUtil.replaceExtension(file, "-" + aspect.name() + number + ".jpg")
+            );
+        }
     }
 
     public Movie findSerial(
@@ -129,11 +133,13 @@ public class NfoService {
             }
         }
         List<Path> episodeFiles = findEpisodes(directory, extensions);
-        NfoFiles.save(directory, nfo);
-        saveThumbs(
-                nfo.getThumbs(),
-                (aspect, number) -> directory.resolve(aspect.name() + number + ".jpg")
-        );
+        if (!dryRun) {
+            NfoFiles.save(directory, nfo);
+            saveThumbs(
+                    nfo.getThumbs(),
+                    (aspect, number) -> directory.resolve(aspect.name() + number + ".jpg")
+            );
+        }
         int foundCount = 0;
         int notDetectCount = 0;
         int notFoundCount = 0;
@@ -174,7 +180,9 @@ public class NfoService {
                 episodeFile.getFileName()
         );
         EpisodeNfo episodeNfo = NfoMapper.episode(episode);
-        NfoFiles.save(episodeFile, episodeNfo);
+        if (!dryRun) {
+            NfoFiles.save(episodeFile, episodeNfo);
+        }
         return 1;
     }
 
@@ -231,6 +239,9 @@ public class NfoService {
             List<ThumbNfo> thumbs,
             BiFunction<ThumbNfo.Aspect, String, Path> fileFunction
     ) throws IOException {
+        if (thumbs == null) {
+            return;
+        }
         Map<ThumbNfo.Aspect, Integer> numbers = new HashMap<>();
         for (ThumbNfo thumb : thumbs) {
             if (thumb.getPreview() != null) {
@@ -280,7 +291,9 @@ public class NfoService {
         }
         Season season = new Season(1, episodes);
         TVShowNfo nfo = NfoMapper.tvShow(serial, List.of(season));
-        NfoFiles.save(directory, nfo);
+        if (!dryRun) {
+            NfoFiles.save(directory, nfo);
+        }
         log.println(Logger.Level.INFO, "");
         log.println(Logger.Level.INFO, "Summary:");
         log.printf(Logger.Level.INFO, "Found:      %4d%n", foundCount);

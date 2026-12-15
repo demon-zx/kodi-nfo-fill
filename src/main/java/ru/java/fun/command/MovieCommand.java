@@ -74,7 +74,7 @@ public class MovieCommand extends AbstractMediaCommand {
 
     @Override
     protected Integer execute() throws Exception {
-        NfoService service = new NfoService(log(), data(), images());
+        NfoService service = new NfoService(log(), data(), images(), root.isDryRun());
         if (Files.isDirectory(file)) {
             movies(service, log(), file, update, force);
         } else {

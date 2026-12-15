@@ -9,7 +9,7 @@
 - [x] сделать поддержку *.part
 - [x] для команды movie проверять, что -f 'Папка', и если это так, то класть nfo и постеры в нее
 - [x] поддержка wiki
-- [ ] флаг тестового прогона, отключающий запись в nfo
+- [x] флаг тестового прогона, отключающий запись в nfo
 - [ ] смотреть movie.nfo и poster.nfo
 - [x] при чтении из csv игнорировать кавычки у строк (подключить библиотеку работы с csv)
 - [x] разметка wiki в csv таблицу
@@ -34,7 +34,9 @@ java -jar kodi-nfo-fill-1.0-SNAPSHOT-jar-with-dependencies.jar -t токен <co
 - `-t/--token` — токен api.kinopoisk.dev (обязателен, если `--source kp`);
 - `--source kp|wiki` — источник данных, по умолчанию `kp`;
 - `--wiki-uri` — адрес MediaWiki Action API (по умолчанию `https://ru.wikipedia.org/w/api.php`);
-- `--wiki-user-agent` — User-Agent для Wikipedia (Wikimedia требует контакт в заголовке).
+- `--wiki-user-agent` — User-Agent для Wikipedia (Wikimedia требует контакт в заголовке);
+- `--dry-run` — тестовый прогон: данные запрашиваются у источника, но файлы не записываются
+  (nfo, постеры, tsv).
 
 Запуск с источником рувики (токен не нужен):
 
