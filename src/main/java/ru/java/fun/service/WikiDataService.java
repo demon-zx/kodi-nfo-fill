@@ -6,7 +6,6 @@ import ru.java.fun.service.model.MovieBase;
 import ru.java.fun.service.model.Page;
 import ru.java.fun.service.model.Season;
 import ru.java.fun.service.model.Status;
-import ru.java.fun.util.HttpFiles;
 import ru.java.fun.wiki.EpisodeListParser;
 import ru.java.fun.wiki.InfoboxParser;
 import ru.java.fun.wiki.WikiMapper;
@@ -16,8 +15,6 @@ import ru.java.fun.wiki.dev.WikiApi;
 import ru.java.fun.wiki.dev.WikiClient;
 
 import java.io.IOException;
-import java.net.URI;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -401,10 +398,5 @@ public class WikiDataService implements DataService {
             return group.isEmpty() ? null : group;
         }
         return null;
-    }
-
-    @Override
-    public void saveImage(Path path, URI uri) throws IOException {
-        client.download(path, HttpFiles.https(uri));
     }
 }

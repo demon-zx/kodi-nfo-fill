@@ -10,8 +10,6 @@ import ru.java.fun.service.model.Page;
 import ru.java.fun.service.model.Season;
 
 import java.io.IOException;
-import java.net.URI;
-import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -44,11 +42,6 @@ public class KPDDataService implements DataService {
     @Override
     public Movie findMovieById(String id) throws IOException {
         return MovieMapper.mapper.from(api.findMovieById(id));
-    }
-
-    @Override
-    public void saveImage(Path path, URI uri) throws IOException {
-        api.saveImage(path, uri);
     }
 
 }

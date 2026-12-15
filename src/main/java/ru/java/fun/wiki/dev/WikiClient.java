@@ -16,13 +16,11 @@ import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import ru.java.fun.ExecutionException;
 import ru.java.fun.service.Logger;
-import ru.java.fun.util.HttpFiles;
 
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -153,10 +151,6 @@ public class WikiClient {
             result.add(page);
         }
         return result;
-    }
-
-    public void download(Path target, URI source) throws IOException {
-        HttpFiles.saveImage(httpClient, target, source, userAgent);
     }
 
     private List<WikiApi.WikiPage> fetchPages(List<String> titles) throws IOException {

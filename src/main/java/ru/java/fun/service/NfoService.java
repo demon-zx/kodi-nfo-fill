@@ -26,10 +26,12 @@ public class NfoService {
 
     private final Logger log;
     private final DataService dataService;
+    private final ImageService imageService;
 
-    public NfoService(Logger log, DataService dataService) {
+    public NfoService(Logger log, DataService dataService, ImageService imageService) {
         this.log = log;
         this.dataService = dataService;
+        this.imageService = imageService;
     }
 
     public Movie fakeSerial(String name) {
@@ -236,7 +238,7 @@ public class NfoService {
                 ThumbNfo.Aspect aspect = thumb.getAspect();
                 int number = numbers.compute(aspect, (s, c) -> requireNonNullElse(c, 0) + 1) - 1;
                 Path path = fileFunction.apply(aspect, number == 0 ? "" : String.valueOf(number));
-                dataService.saveImage(path, uri);
+                imageService.saveImage(path, uri);
             }
         }
     }

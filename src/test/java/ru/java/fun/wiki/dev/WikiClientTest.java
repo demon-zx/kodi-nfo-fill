@@ -17,8 +17,6 @@ import java.net.URI;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -189,40 +187,6 @@ public class WikiClientTest {
                     exception.getMessage()
             );
             Assertions.assertEquals(3, server.uris.size());
-        }
-    }
-
-    @Test
-    void downloadWritesBytesAndSendsUserAgent() throws Exception {
-        try (Server server = new Server()) {
-            server.handler = (req, resp) -> send(resp, 200, "image-bytes");
-            WikiClient client = client(server);
-            Path target = Files.createTempFile("wiki-download", ".png");
-            try {
-                client.download(target, URI.create(server.uri() + "/image.png"));
-                Assertions.assertEquals("image-bytes", Files.readString(target, StandardCharsets.UTF_8));
-                Assertions.assertEquals("kodi-nfo-fill/1.0 (test)", server.userAgents.get(0));
-            } finally {
-                Files.deleteIfExists(target);
-            }
-        }
-    }
-
-    @Test
-    void downloadFailsOnNon200() throws Exception {
-        try (Server server = new Server()) {
-            server.handler = (req, resp) -> send(resp, 404, "not found");
-            WikiClient client = client(server);
-            Path target = Files.createTempFile("wiki-download", ".png");
-            try {
-                var exception = Assertions.assertThrows(
-                        IOException.class,
-                        () -> client.download(target, URI.create(server.uri() + "/image.png"))
-                );
-                Assertions.assertTrue(exception.getMessage().startsWith("404: GET "));
-            } finally {
-                Files.deleteIfExists(target);
-            }
         }
     }
 

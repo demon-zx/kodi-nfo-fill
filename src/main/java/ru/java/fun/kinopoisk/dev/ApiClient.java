@@ -11,7 +11,6 @@ import com.fasterxml.jackson.module.paramnames.ParameterNamesModule;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.function.FailableFunction;
 import ru.java.fun.service.Logger;
-import ru.java.fun.util.HttpFiles;
 
 import java.io.*;
 import java.lang.reflect.Type;
@@ -21,7 +20,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -187,9 +185,5 @@ public class ApiClient {
         Reader reader = new InputStreamReader(response.body(), StandardCharsets.UTF_8);
         reader = responseWrapper.apply(reader);
         return reader;
-    }
-
-    public void saveImage(Path target, URI source) throws IOException {
-        HttpFiles.saveImage(httpClient, target, source, readTimeout, null);
     }
 }

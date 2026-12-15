@@ -58,7 +58,7 @@ public class SerialToTsvCommand extends AbstractMediaCommand {
 
     @Override
     protected Integer execute() throws Exception {
-        NfoService service = new NfoService(log(), data());
+        NfoService service = new NfoService(log(), data(), images());
         var serial = service.findSerial(getFile(), getName(), null);
         var seasons = data().findSeasonsById(serial.getId());
         try(PrintWriter writer = new PrintWriter(Files.newBufferedWriter(episodesInfoFile, StandardCharsets.UTF_8))) {

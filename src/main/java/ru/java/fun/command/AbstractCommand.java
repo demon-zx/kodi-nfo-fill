@@ -1,8 +1,12 @@
 package ru.java.fun.command;
 
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
 import picocli.CommandLine;
 import ru.java.fun.kinopoisk.dev.ApiClient;
 import ru.java.fun.service.DataService;
+import ru.java.fun.service.ImageService;
 import ru.java.fun.service.KPDDataService;
 import ru.java.fun.service.Logger;
 import ru.java.fun.service.PrintStreamLogger;
@@ -64,6 +68,17 @@ public abstract class AbstractCommand implements Callable<Integer> {
         return new KPDDataService(log(), api.get());
     });
 
+    private final Lazy<ImageService> imageService = new Lazy<>(() -> {
+        Duration timeout = Duration.ofSeconds(15);
+        CloseableHttpClient httpClient = HttpClients.custom()
+                .setDefaultRequestConfig(RequestConfig.custom()
+                        .setConnectTimeout((int) timeout.toMillis())
+                        .setSocketTimeout((int) timeout.toMillis())
+                        .build())
+                .build();
+        return new ImageService(httpClient, root.getWikiUserAgent());
+    });
+
     @Override
     public final Integer call() throws Exception {
         root.validate();
@@ -83,5 +98,13 @@ public abstract class AbstractCommand implements Callable<Integer> {
      */
     protected DataService data() {
         return dataService.get();
+    }
+
+    /**
+     * Image downloading service (posters and previews) over Apache HttpClient, shared
+     * by all commands. Created lazily and cached per command.
+     */
+    protected ImageService images() {
+        return imageService.get();
     }
 }
