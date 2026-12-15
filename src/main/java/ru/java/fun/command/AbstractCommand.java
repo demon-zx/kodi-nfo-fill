@@ -70,11 +70,14 @@ public abstract class AbstractCommand implements Callable<Integer> {
 
     private final Lazy<ImageService> imageService = new Lazy<>(() -> {
         Duration timeout = Duration.ofSeconds(15);
+        // cookies не нужны; отключаем, чтобы не ловить предупреждения
+        // ResponseProcessCookies о «странных» Expires от Wikimedia
         CloseableHttpClient httpClient = HttpClients.custom()
                 .setDefaultRequestConfig(RequestConfig.custom()
                         .setConnectTimeout((int) timeout.toMillis())
                         .setSocketTimeout((int) timeout.toMillis())
                         .build())
+                .disableCookieManagement()
                 .build();
         return new ImageService(httpClient, root.getWikiUserAgent());
     });

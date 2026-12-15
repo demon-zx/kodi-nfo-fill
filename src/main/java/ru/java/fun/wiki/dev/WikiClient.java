@@ -75,11 +75,14 @@ public class WikiClient {
         mapper.disable(JsonGenerator.Feature.AUTO_CLOSE_TARGET);
         mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
         mapper.registerModule(new ParameterNamesModule(JsonCreator.Mode.PROPERTIES));
+        // cookies не нужны, а Wikimedia присылает их с «странным» Expires —
+        // отключаем, чтобы не засорять консоль предупреждениями ResponseProcessCookies
         httpClient = HttpClients.custom()
                 .setDefaultRequestConfig(RequestConfig.custom()
                         .setConnectTimeout((int) connectionTimeout.toMillis())
                         .setSocketTimeout((int) readTimeout.toMillis())
                         .build())
+                .disableCookieManagement()
                 .build();
     }
 
