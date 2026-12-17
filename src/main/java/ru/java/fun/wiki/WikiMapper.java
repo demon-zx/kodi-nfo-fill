@@ -122,13 +122,12 @@ public final class WikiMapper {
         if (content == null || content.isEmpty()) {
             return null;
         }
-        // the line before the first infobox template often carries the premiere date
-        String before = content;
-        int end = WikiText.findTemplateEnd(before, 0);
-        if (end >= 0) {
-            before = before.substring(0, end);
-        }
-        return before;
+        // the line before the first infobox template often carries the premiere date;
+        // firstTemplateStart gives the position where the first template begins, so
+        // substring(0, start) is the text before it (findTemplateEnd would return the
+        // closing braces and leak the template itself into the result)
+        int start = WikiText.firstTemplateStart(content);
+        return start >= 0 ? content.substring(0, start) : content;
     }
 
     private static int year(OffsetDateTime premiere, String title) {
@@ -235,57 +234,232 @@ public final class WikiMapper {
     }
 
     /**
-     * Splits a raw value into separate items on {@code <br>} and comma, cleaning each.
+     * Splits a raw value into separate items on top-level {@code <br>} and comma,
+     * cleaning each. Delimiters inside {@code [[…]]} links, {@code {{…}}} templates,
+     * {@code <ref>} blocks, comments and {@code <nowiki>} regions do not split the
+     * value — e.g. the comma in {@code [[Макфарлейн, Сет|Сет Макфарлейн]]} belongs to
+     * the link target, not to a separator.
      */
     private static List<String> split(String value) {
         if (value == null || value.isEmpty()) {
             return List.of();
         }
-        String[] parts = value.split("(?i)<br\\s*/?>|,");
         List<String> items = new ArrayList<>();
-        for (String part : parts) {
-            String cleaned = WikiText.clean(part);
-            if (cleaned != null && !cleaned.isEmpty()) {
-                items.add(cleaned);
+        StringBuilder current = new StringBuilder();
+        int i = 0;
+        int n = value.length();
+        while (i < n) {
+            if (WikiText.isCommentAt(value, i)) {
+                int end = WikiText.skipComment(value, i);
+                current.append(value, i, end);
+                i = end;
+                continue;
             }
+            if (WikiText.isNowikiAt(value, i)) {
+                int end = WikiText.skipNowiki(value, i);
+                current.append(value, i, end);
+                i = end;
+                continue;
+            }
+            if (WikiText.isRefAt(value, i)) {
+                int end = WikiText.skipRef(value, i);
+                current.append(value, i, end);
+                i = end;
+                continue;
+            }
+            if (WikiText.startsWith(value, i, "{{")) {
+                int end = WikiText.findTemplateEnd(value, i);
+                if (end < 0) {
+                    current.append(value, i, n);
+                    i = n;
+                    continue;
+                }
+                current.append(value, i, end + 2);
+                i = end + 2;
+                continue;
+            }
+            if (WikiText.startsWith(value, i, "[[")) {
+                int end = WikiText.skipLink(value, i);
+                current.append(value, i, end);
+                i = end;
+                continue;
+            }
+            char c = value.charAt(i);
+            if (c == ',') {
+                addCleaned(items, current);
+                current.setLength(0);
+                i++;
+                continue;
+            }
+            int br = brLength(value, i);
+            if (br > 0) {
+                addCleaned(items, current);
+                current.setLength(0);
+                i += br;
+                continue;
+            }
+            current.append(c);
+            i++;
         }
+        addCleaned(items, current);
         return items;
     }
 
+    private static void addCleaned(List<String> items, StringBuilder chunk) {
+        String cleaned = WikiText.clean(chunk.toString());
+        if (cleaned != null && !cleaned.isEmpty()) {
+            items.add(cleaned);
+        }
+    }
+
+    /**
+     * Length of the {@code <br>} tag at position {@code i} (case-insensitive, with
+     * optional whitespace and slash: {@code <br>}, {@code <br/>}, {@code <br />}),
+     * or 0 if there is no tag there.
+     */
+    private static int brLength(String text, int i) {
+        if (!WikiText.startsWith(text, i, "<br")) {
+            return 0;
+        }
+        int j = i + 3;
+        int n = text.length();
+        while (j < n && Character.isWhitespace(text.charAt(j))) {
+            j++;
+        }
+        if (j >= n) {
+            return 0;
+        }
+        char c = text.charAt(j);
+        if (c == '>') {
+            return j + 1 - i;
+        }
+        if (c == '/') {
+            int k = j + 1;
+            while (k < n && Character.isWhitespace(text.charAt(k))) {
+                k++;
+            }
+            if (k < n && text.charAt(k) == '>') {
+                return k + 1 - i;
+            }
+        }
+        return 0;
+    }
+
     private static String outline(String content) {
-        String preamble = preamble(content);
-        if (preamble == null || preamble.isEmpty()) {
+        String lead = leadProse(content);
+        if (lead == null || lead.isEmpty()) {
             return null;
         }
-        String cleaned = WikiText.clean(preamble);
-        if (cleaned == null || cleaned.isEmpty()) {
-            return null;
-        }
-        return firstSentence(cleaned);
+        return firstSentence(lead);
     }
 
     private static String plot(String content) {
-        String preamble = preamble(content);
-        if (preamble == null || preamble.isEmpty()) {
+        String lead = leadProse(content);
+        if (lead == null || lead.isEmpty()) {
             return null;
         }
-        String cleaned = WikiText.clean(preamble);
-        if (cleaned == null || cleaned.isEmpty()) {
-            return null;
-        }
-        String rest = afterFirstSentence(cleaned);
+        String rest = afterFirstSentence(lead);
         return rest != null && !rest.isEmpty() ? rest : null;
     }
 
-    private static String preamble(String content) {
+    /**
+     * The lead section of the article: the text before the first section heading
+     * ({@code == … ==}), cleaned and without unexpanded templates (infobox, hatnotes,
+     * pronunciation guides and other {@code {{…}}} that {@link WikiText#clean} keeps
+     * verbatim), so that {@code outline}/{@code plot} contain plain prose.
+     *
+     * <p>The infobox is not necessarily the first thing on the page: ruwiki articles
+     * often start with hatnote templates ({@code {{однофамильцы|…}}}, {@code {{Про|…}}})
+     * and put the infobox before the lead, so the lead is located by the first heading,
+     * not by the first template.
+     */
+    private static String leadProse(String content) {
         if (content == null || content.isEmpty()) {
             return null;
         }
-        int end = WikiText.findTemplateEnd(content, 0);
-        if (end >= 0) {
-            return content.substring(0, end);
+        int heading = firstHeading(content);
+        String lead = heading >= 0 ? content.substring(0, heading) : content;
+        String cleaned = WikiText.clean(lead);
+        if (cleaned == null) {
+            return null;
         }
-        return content;
+        return removeUnexpandedTemplates(cleaned);
+    }
+
+    /**
+     * Index of the first section heading ({@code == … ==} / {@code === … ===}) at the
+     * start of a line, outside templates, links, refs, comments and nowiki regions,
+     * or -1 if there is none.
+     */
+    private static int firstHeading(String content) {
+        int i = 0;
+        int n = content.length();
+        while (i < n) {
+            if (WikiText.isCommentAt(content, i)) {
+                i = WikiText.skipComment(content, i);
+                continue;
+            }
+            if (WikiText.isNowikiAt(content, i)) {
+                i = WikiText.skipNowiki(content, i);
+                continue;
+            }
+            if (WikiText.isRefAt(content, i)) {
+                i = WikiText.skipRef(content, i);
+                continue;
+            }
+            if (WikiText.startsWith(content, i, "{{")) {
+                int end = WikiText.findTemplateEnd(content, i);
+                if (end < 0) {
+                    break;
+                }
+                i = end + 2;
+                continue;
+            }
+            if (WikiText.startsWith(content, i, "[[")) {
+                i = WikiText.skipLink(content, i);
+                continue;
+            }
+            if (content.charAt(i) == '=' && isLineStart(content, i)
+                    && i + 1 < n && content.charAt(i + 1) == '=') {
+                return i;
+            }
+            i++;
+        }
+        return -1;
+    }
+
+    private static boolean isLineStart(String text, int i) {
+        return i == 0 || text.charAt(i - 1) == '\n';
+    }
+
+    /**
+     * Removes every {@code {{…}}} region from already-cleaned text. {@link WikiText#clean}
+     * expands known inline templates and keeps unknown ones verbatim; in the lead prose
+     * the unknown ones (infobox, hatnotes, {{IPA|…}}, …) are noise and are dropped here.
+     */
+    private static String removeUnexpandedTemplates(String text) {
+        if (text == null) {
+            return null;
+        }
+        StringBuilder sb = new StringBuilder();
+        int i = 0;
+        int n = text.length();
+        while (i < n) {
+            if (WikiText.startsWith(text, i, "{{")) {
+                int end = WikiText.findTemplateEnd(text, i);
+                if (end < 0) {
+                    sb.append(text, i, n);
+                    i = n;
+                    break;
+                }
+                i = end + 2;
+                continue;
+            }
+            sb.append(text.charAt(i));
+            i++;
+        }
+        String result = sb.toString().replaceAll("\\s+", " ").trim();
+        return result.isEmpty() ? null : result;
     }
 
     private static String firstSentence(String text) {
