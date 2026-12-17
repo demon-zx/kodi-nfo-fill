@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import ru.java.fun.ExecutionException;
+import ru.java.fun.service.model.Movie;
 import ru.java.fun.service.model.Season;
 import ru.java.fun.wiki.dev.WikiClient;
 
@@ -65,6 +66,42 @@ public class WikiDataServiceTest {
 
             Assertions.assertEquals(List.of(0, 1, 2), numbers(seasons));
             Assertions.assertEquals(1, server.uris.size());
+        }
+    }
+
+    @Test
+    void findMovieByIdReadsNamesFromInfoboxOfSerialCardWithInlineEpisodeList() throws Exception {
+        String widowsBay = fixture("/wiki/widows-bay.wikitext");
+        try (Server server = new Server()) {
+            server.handler = (req, resp) -> send(resp, 200, pagesJson("Бухта вдов", 11501264, widowsBay));
+            WikiDataService service = service(server);
+
+            Movie movie = service.findMovieById("Бухта вдов");
+
+            // the page is a serial card that also carries an inline episode list: the name
+            // and the original name must come from the infobox, not from the episode-list
+            // heuristics (which would pick the first [[link]] inside the infobox)
+            Assertions.assertEquals("Бухта вдов", movie.getName());
+            Assertions.assertEquals("Widow\u2019s Bay", movie.getOriginalName());
+            Assertions.assertTrue(movie.isSerial());
+        }
+    }
+
+    @Test
+    void parsesInlineEpisodeListOfSerialCard() throws Exception {
+        String widowsBay = fixture("/wiki/widows-bay.wikitext");
+        try (Server server = new Server()) {
+            server.handler = (req, resp) -> send(resp, 200, pagesJson("Бухта вдов", 11501264, widowsBay));
+            WikiDataService service = service(server);
+
+            List<Season> seasons = service.findSeasonsById("Бухта вдов");
+
+            Assertions.assertEquals(1, seasons.size());
+            Assertions.assertEquals(1, seasons.get(0).getEpisodes().size());
+            Assertions.assertEquals(
+                    "Добро пожаловать в Бухту вдов",
+                    seasons.get(0).getEpisodes().get(0).getTitle()
+            );
         }
     }
 

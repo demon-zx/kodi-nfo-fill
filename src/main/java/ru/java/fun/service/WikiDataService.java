@@ -254,7 +254,8 @@ public class WikiDataService implements DataService {
     private MovieBase toMovieBase(WikiApi.WikiPage page) {
         Movie movie = WikiMapper.movie(page, log);
         String name = movie.getName();
-        if (isEpisodeListPage(page)) {
+        if (!hasMediaInfobox(page) && isEpisodeListPage(page)) {
+            // only episode-list pages (no infobox) carry the serial name in the preamble
             String serialName = serialNameFromEpisodeListPage(page, log);
             if (serialName != null && !serialName.isBlank()) {
                 name = serialName;
@@ -286,6 +287,11 @@ public class WikiDataService implements DataService {
     @Override
     public Movie findMovieById(String id) throws IOException {
         WikiApi.WikiPage page = client.page(id);
+        if (hasMediaInfobox(page)) {
+            // serial card page (with or without an inline episode list): the infobox
+            // carries the name and original name, so map it directly
+            return WikiMapper.movie(page, log);
+        }
         if (isEpisodeListPage(page)) {
             // episode-list page carries no infobox: take the serial title from the
             // preamble link / {{main}} template, with the page title as a last resort
@@ -312,6 +318,16 @@ public class WikiDataService implements DataService {
             );
         }
         return WikiMapper.movie(page, log);
+    }
+
+    /**
+     * Whether the page carries a recognized media infobox ({@code {{Мультсериал}}},
+     * {@code {{Телесериал}}} or {@code {{Фильм}}}). Such a page is a serial/movie card
+     * even when it also contains an inline episode list, so its name and original name
+     * must be read from the infobox rather than from the episode-list heuristics.
+     */
+    private static boolean hasMediaInfobox(WikiApi.WikiPage page) {
+        return !InfoboxParser.parse(page.getContent()).isEmpty();
     }
 
     /**
@@ -348,8 +364,10 @@ public class WikiDataService implements DataService {
         if (content == null || content.isEmpty()) {
             return null;
         }
-        int end = WikiText.findTemplateEnd(content, 0);
-        return end >= 0 ? content.substring(0, end) : content;
+        // текст до первого шаблона: findTemplateEnd возвращает конец шаблона, а не его
+        // начало, поэтому substring(0, end) захватывал бы сам шаблон (и ссылки внутри него)
+        int start = WikiText.firstTemplateStart(content);
+        return start >= 0 ? content.substring(0, start) : content;
     }
 
     private static String firstLinkTarget(String preamble) {

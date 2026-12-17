@@ -56,6 +56,37 @@ public final class WikiText {
     }
 
     /**
+     * Returns the index of the first top-level {@code {{...}}}, or -1 if there is none.
+     *
+     * <p>Regions inside {@code <nowiki>...</nowiki>} or {@code <!-- ... -->} comments
+     * are skipped, as in {@link #templates(String)}. Unlike {@link #findTemplateEnd(String, int)},
+     * which returns the position of the closing braces, this returns the position where
+     * the first template starts — useful for taking the text <em>before</em> the first template.
+     */
+    public static int firstTemplateStart(String text) {
+        if (text == null || text.isEmpty()) {
+            return -1;
+        }
+        int i = 0;
+        int n = text.length();
+        while (i < n) {
+            if (isCommentAt(text, i)) {
+                i = skipComment(text, i);
+                continue;
+            }
+            if (isNowikiAt(text, i)) {
+                i = skipNowiki(text, i);
+                continue;
+            }
+            if (startsWith(text, i, "{{")) {
+                return i;
+            }
+            i++;
+        }
+        return -1;
+    }
+
+    /**
      * Returns the titles of all page-content transclusions {@code {{:PageName}}} in the
      * text, in order of first appearance, without duplicates.
      *
