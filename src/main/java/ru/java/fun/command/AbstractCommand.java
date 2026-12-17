@@ -79,7 +79,8 @@ public abstract class AbstractCommand implements Callable<Integer> {
                         .build())
                 .disableCookieManagement()
                 .build();
-        return new ImageService(httpClient, root.getWikiUserAgent());
+        // для wiki ландшафтные постеры вписываются в портретный холст с прозрачностью
+        return new ImageService(httpClient, root.getWikiUserAgent(), root.getSource() == Source.WIKI);
     });
 
     @Override
